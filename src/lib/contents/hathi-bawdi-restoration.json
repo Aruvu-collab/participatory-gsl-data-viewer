@@ -1,0 +1,301 @@
+{
+	"name": "Hathi Bawdi Restoration",
+	"slug": "hathi-bawdi-restoration",
+	"short_desc": "",
+	"long_desc": "",
+	"zoom": 17,
+	"center": [
+		77.517706,
+		17.914997
+	],
+	"layers": [
+
+		{
+			"preset": "satellite-roads",
+			"order": 2,
+			"visible": true
+		},
+		{
+			"name": "Taluka Boundary",
+			"url": "https://geoserver.livinglabs.network/geoserver/stepwells/wms?service=WMS&version=1.1.0&request=GetMap&layers=stepwells%3Ataluka&bbox={bbox-epsg-3857}&width=256&height=256&srs=EPSG%3A3857&styles=&format=image%2Fpng&transparent=TRUE",
+			"type": "raster",
+			"category": "reference",
+			"order": 3,
+			"visible": true,
+			"opacity": 1
+		},
+		{
+			"name": "Drainage and Streams",
+			"description": "Calculated from Copernicus 30m",
+			"url": "https://geoserver.livinglabs.network/geoserver/stepwells/wms?service=WMS&version=1.1.0&request=GetMap&layers=stepwells%3Astream_drainage&bbox={bbox-epsg-3857}&width=768&height=712&srs=EPSG%3A3857&styles=&format=image%2Fpng&transparent=TRUE",
+			"type": "raster",
+			"category": "reference",
+			"order": 4,
+			"visible": false,
+			"opacity": 0.5
+		},
+		{
+			"name": "Cadastral",
+			"description": "Revenue maps from KGIS",
+			"url": "https://geoserver.livinglabs.network/geoserver/index/wms?service=WMS&version=1.1.0&request=GetMap&layers=index%3Acadastral&bbox={bbox-epsg-3857}&width=256&height=256&srs=EPSG%3A3857&styles=&format=image%2Fpng&transparent=TRUE",
+			"type": "raster",
+			"category": "reference",
+			"order": 6,
+			"visible": false,
+			"opacity": 1
+		},
+		{
+			"preset": "bidar-contours",
+			"order": 12
+		},
+		{
+			"name": "Karez Lines",
+			"description": "Possible and Present Karez lines. Assumed paths of the Karezs', as the actual path has not been mapped. This is extrapolated from the locations of the known vents",
+			"url": "https://geoserver.livinglabs.network/geoserver/stepwells/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=stepwells%3Akarez_lines&outputFormat=application%2Fjson",
+			"type": "geojson",
+			"category": "data",
+			"order": 7,
+			"icon": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cline x1='0' y1='6' x2='24' y2='6' stroke='%23ffffff' stroke-width='6'/%3E%3Cline x1='0' y1='6' x2='24' y2='6' stroke='%230000ff' stroke-width='2'/%3E%3C/svg%3E",
+			"visible": true,
+			"geometry_type": "line",
+			"label": "name",
+			"style": {
+				"symbol": {
+					"text-color": "#000000",
+					"text-halo-color": "#ffffff",
+					"text-halo-width": 5,
+					"text-halo-blur": 2
+				},
+				"symbol_layout": {
+					"text-size": 14,
+					"symbol-placement": "line",
+					"text-rotation-alignment": "map"
+				}
+			},
+			"layers_spec": [
+				{
+					"type": "line",
+					"paint": {
+						"line-color": "#ffffff",
+						"line-width": 6
+					}
+				},
+				{
+					"type": "line",
+					"paint": {
+						"line-color": "#0000ff",
+						"line-width": 2
+					}
+				}
+			]
+		},
+		{
+			"name": "Wells",
+			"description": "Open wells mapped across Bidar District",
+			"url": "https://geoserver.livinglabs.network/geoserver/stepwells/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=stepwells%3Awells&outputFormat=application%2Fjson",
+			"type": "geojson",
+			"geometry_type": "point",
+			"category": "data",
+			"order": 8,
+			"icon": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='8' fill='%23000000' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E",
+			"color": "#000000",
+			"label": "name",
+			"visible": true,
+			"filter": [
+				"all",
+				[
+					"!=",
+					[
+						"get",
+						"well_type"
+					],
+					"kalyani"
+				],
+				[
+					"!=",
+					[
+						"get",
+						"well_type"
+					],
+					"stepwell"
+				]
+			],
+			"style": {
+				"circle": {
+					"circle-color": "#000000",
+					"circle-radius": 6,
+					"circle-stroke-width": 1.5,
+					"circle-stroke-color": "#ffffff"
+				},
+				"symbol": {
+					"text-color": "#000000",
+					"text-halo-color": "#ffffff",
+					"text-halo-width": 2,
+					"text-halo-blur": 1
+				},
+				"symbol_layout": {
+					"text-size": 12,
+					"text-offset": [
+						2,
+						-2
+					]
+				}
+			}
+		},
+		{
+			"name": "Kalyanis",
+			"description": "Kalyanis — large stepped tank complexes",
+			"source": "Wells",
+			"type": "geojson",
+			"geometry_type": "point",
+			"category": "data",
+			"order": 9,
+			"icon": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect x='4' y='4' width='16' height='16' fill='%23000000' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E",
+			"color": "#000000",
+			"label": "name",
+			"visible": true,
+			"filter": [
+				"==",
+				[
+					"get",
+					"well_type"
+				],
+				"kalyani"
+			],
+			"style": {
+				"symbol": {
+					"text-color": "#000000",
+					"text-halo-color": "#ffffff",
+					"text-halo-width": 2,
+					"text-halo-blur": 1
+				},
+				"symbol_layout": {
+					"text-size": 12,
+					"text-offset": [
+						2,
+						-2
+					]
+				}
+			}
+		},
+		{
+			"name": "Stepwells",
+			"description": "Stepwells or Barambawdis — wells with stepped corridors",
+			"source": "Wells",
+			"type": "geojson",
+			"geometry_type": "point",
+			"category": "data",
+			"order": 10,
+			"icon": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect x='2' y='2' width='10' height='10' fill='%23000000' stroke='%23ffffff' stroke-width='1.5'/%3E%3Crect x='12' y='12' width='10' height='10' fill='%23000000' stroke='%23ffffff' stroke-width='1.5'/%3E%3C/svg%3E",
+			"color": "#000000",
+			"label": "name",
+			"visible": true,
+			"filter": [
+				"==",
+				[
+					"get",
+					"well_type"
+				],
+				"stepwell"
+			],
+			"style": {
+				"symbol": {
+					"text-color": "#000000",
+					"text-halo-color": "#ffffff",
+					"text-halo-width": 2,
+					"text-halo-blur": 1
+				},
+				"symbol_layout": {
+					"text-size": 12,
+					"text-offset": [
+						2,
+						-2
+					]
+				}
+			}
+		},
+		{
+			"name": "Hathi Bawdi Plot Wall",
+			"legend_group": "Hathi Bawdi Site Survey",
+			"description": "Compound wall and stepwell outline from the site survey of 21 Dec 2026, placed from two GPS points (about ±1 m)",
+			"url": "https://geoserver.livinglabs.network/geoserver/stepwells/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=stepwells%3Ahathi-bawdi_plot-wall&outputFormat=application%2Fjson&srsName=EPSG:4326",
+			"type": "geojson",
+			"category": "data",
+			"order": 13,
+			"icon": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cline x1='2' y1='8' x2='22' y2='8' stroke='%233c3c3c' stroke-width='3'/%3E%3Cline x1='2' y1='17' x2='22' y2='17' stroke='%23005ac8' stroke-width='2' stroke-dasharray='4 2'/%3E%3C/svg%3E",
+			"visible": true,
+			"geometry_type": "line",
+			"layers_spec": [
+				{
+					"type": "line",
+					"paint": {
+						"line-color": "#ffffff",
+						"line-width": 5,
+						"line-opacity": 0.8
+					}
+				},
+				{
+					"type": "line",
+					"paint": {
+						"line-color": "#3c3c3c",
+						"line-width": 2.5
+					}
+				}
+			]
+		},
+		{
+			"name": "Hathi Bawdi Well Outline",
+			"legend_group": "Hathi Bawdi Site Survey",
+			"description": "Outline of the hathi bawdi through the surveyed B points",
+			"url": "https://geoserver.livinglabs.network/geoserver/stepwells/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=stepwells%3Ahathi-bawdi_well-outline&outputFormat=application%2Fjson&srsName=EPSG:4326",
+			"type": "geojson",
+			"category": "data",
+			"order": 14,
+			"visible": true,
+			"geometry_type": "line",
+			"layers_spec": [
+				{
+					"type": "line",
+					"paint": {
+						"line-color": "#ffffff",
+						"line-width": 4,
+						"line-opacity": 0.8
+					}
+				},
+				{
+					"type": "line",
+					"paint": {
+						"line-color": "#005ac8",
+						"line-width": 2,
+						"line-dasharray": [3, 1.5]
+					}
+				}
+			]
+		},
+		{
+			"name": "Stories from Untold.Town",
+			"description": "Articles geotagged by the places they mention",
+			"type": "geojson",
+			"loader": "ghost",
+			"ghost": {
+				"url": "https://untold.town",
+				"key": "118485e791e69afcff3d060037",
+				"filter": "tag:hyderabad-karnataka"
+			},
+			"geometry_type": "point",
+			"thumbnails": {
+				"size": 48,
+				"border": "#ffffff",
+				"shape": "circle"
+			},
+			"label": "place",
+			"color": "#d8571a",
+			"category": "data",
+			"order": 20,
+			"visible": true,
+			"cards": {
+				"max": 0
+			}
+		}
+	]
+}

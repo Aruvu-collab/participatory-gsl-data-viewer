@@ -9,15 +9,7 @@
 		17.934409
 	],
 	"layers": [
-		{
-			"name": "Terrain",
-			"url": "https://geoserver.livinglabs.network/geoserver/stepwells/wms?service=WMS&version=1.1.0&request=GetMap&layers=stepwells%3Abidar-30mDEM_copernicus&bbox={bbox-epsg-3857}&width=256&height=256&srs=EPSG%3A3857&styles=&format=image%2Fpng&transparent=TRUE",
-			"type": "raster-dem",
-			"category": "basemap",
-			"order": 1,
-			"visible": true,
-			"opacity": 1
-		},
+
 		{
 			"preset": "satellite-roads",
 			"order": 2,

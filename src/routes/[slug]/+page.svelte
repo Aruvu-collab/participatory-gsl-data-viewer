@@ -4,6 +4,7 @@
 	import LeftBar from '$lib/components/LeftBar.svelte';
 	import maplibregl from 'maplibre-gl';
 	import 'maplibre-gl/dist/maplibre-gl.css';
+	import '@watergis/maplibre-gl-export/dist/maplibre-gl-export.css';
 	import { onMount, mount } from 'svelte';
 	import Legend from '$lib/components/Legend.svelte';
 	import { goto } from '$app/navigation';
@@ -150,6 +151,19 @@
 					showCompass: true
 				})
 			);
+			// Export the map as PNG/JPEG/PDF/SVG. Loaded in the browser only (needs window/canvas)
+			import('@watergis/maplibre-gl-export').then(({ MaplibreExportControl, Size, PageOrientation, Format, DPI }) => {
+				map.addControl(
+					new MaplibreExportControl({
+						PageSize: Size.A4,
+						PageOrientation: PageOrientation.Landscape,
+						Format: Format.PNG,
+						DPI: DPI[300],
+						Filename: data.content.name
+					}),
+					'top-right'
+				);
+			});
 
 			// Pre-load SVG icons before adding layers
 			await Promise.all(

@@ -5,22 +5,23 @@
 	import maplibregl from 'maplibre-gl';
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import '@watergis/maplibre-gl-export/dist/maplibre-gl-export.css';
-	import { onMount, mount } from 'svelte';
+	import { onMount, mount, unmount } from 'svelte';
 	import Legend from '$lib/components/Legend.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 
 	import * as Drawer from '$lib/components/ui/drawer';
 	import { Button } from '$lib/components/ui/button';
-	import MetadataView from '$lib/components/MetadataView.svelte';
+	import FeaturePopup from '$lib/components/popup/FeaturePopup.svelte';
 	import { loaders, addThumbnailImages, enableStoryCards } from '$lib/loaders/ghost';
-	import { Dialog } from 'bits-ui';
 
 	let { data } = $props();
 	let screenWidth = $state(0);
 	let selectedFeature = $state(null);
 	let mapContainer;
 	let map;
+	let activePopup = null;
+	let drawerOpen = $state(false);
 
 	const isMobile = $derived(screenWidth <= 768);
 
@@ -50,7 +51,11 @@
 
 	// Points anchor at the feature; lines/polygons at the click location
 	function popupAnchor(feature, lngLat) {
-		if (feature.geometry.type !== 'Point') return lngLat;
+		if (feature.geometry.type !== 'Point') {
+			// the map is fit to the bbox, so its centre is guaranteed on screen
+			const b = geometryBbox(feature.geometry);
+			return b ? [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2] : lngLat;
+		}
 		const c = feature.geometry.coordinates.slice();
 		while (Math.abs(lngLat.lng - c[0]) > 180) c[0] += lngLat.lng > c[0] ? 360 : -360;
 		return c;
@@ -371,42 +376,23 @@
 					map.on('click', layerId, (e) => {
 						if (e.features.length === 0) return;
 						selectedFeature = e.features[0];
-
-						// Create a container div for the Svelte component
-						const popupContainer = document.createElement('div');
-						popupContainer.classList.add('popup');
-
-						// Mount the Svelte component to the container
-						const popupContent = mount(MetadataView, {
-							target: popupContainer,
-							props: { selectedFeature: selectedFeature }
-						});
+						activePopup?.remove();
+						activePopup = null;
 
 						if (isMobile) {
-							// Mobile: Bottom sheet
-							const sheet =
-								document.querySelector('.bottom-sheet') ||
-								(() => {
-									const s = document.createElement('div');
-									s.className = 'bottom-sheet';
-									s.innerHTML = `
-                                                    <div class="bottom-sheet-handle"></div>
-                                                    <button class="bottom-sheet-close">×</button>
-                                                    <div class="bottom-sheet-content"></div>
-                                                  `;
-									document.body.appendChild(s);
-									s.querySelector('.bottom-sheet-close').onclick = () => s.classList.remove('open');
-									return s;
-								})();
-
-							sheet.querySelector('.bottom-sheet-content').innerHTML = '';
-							sheet.querySelector('.bottom-sheet-content').appendChild(popupContainer);
-							requestAnimationFrame(() => sheet.classList.add('open'));
+							drawerOpen = true;
 						} else {
-							new maplibregl.Popup()
+							const el = document.createElement('div');
+							const comp = mount(FeaturePopup, { target: el, props: { feature: selectedFeature } });
+							const popup = new maplibregl.Popup({ className: 'map-popup', maxWidth: 'none', anchor: 'bottom', offset: 14 })
 								.setLngLat(popupAnchor(e.features[0], e.lngLat))
-								.setDOMContent(popupContainer)
+								.setDOMContent(el)
 								.addTo(map);
+							popup.on('close', () => {
+								unmount(comp);
+								if (activePopup === popup) activePopup = null;
+							});
+							activePopup = popup;
 						}
 
 						const geom = e.features[0].geometry;
@@ -414,7 +400,7 @@
 							map.flyTo({ center: geom.coordinates, zoom: 15, pitch: 30, essential: true });
 						} else {
 							const bbox = geometryBbox(geom);
-							if (bbox) map.fitBounds(bbox, { padding: 60, maxZoom: 15 });
+							if (bbox) map.fitBounds(bbox, { padding: { top: 60, bottom: 60, left: 60, right: 60 }, maxZoom: 15 });
 						}
 					});
 					});
@@ -592,18 +578,6 @@
 		</section>
 	{:else}
 		<section class="absolute right-0 bottom-0 z-50 m-1 grid max-h-[60vh] w-full gap-2">
-			{#if selectedFeature}
-				<!-- <Drawer.Root>
-					<Drawer.Trigger class="w-full rounded-sm bg-gray-100 p-2"
-						>View properties ↑</Drawer.Trigger
-					>
-					<Drawer.Content class="bg-gray-200">
-						<Drawer.Header></Drawer.Header>
-						<MetadataView {selectedFeature}></MetadataView>
-					</Drawer.Content>
-				</Drawer.Root> -->
-			{/if}
-
 			<Drawer.Root>
 				<Drawer.Trigger class="w-full rounded-sm bg-gray-100 p-2">Legend ↑</Drawer.Trigger>
 				<Drawer.Content class="bg-gray-200 max-h-[70svh] flex flex-col overflow-hidden">
@@ -613,144 +587,21 @@
 		</section>
 	{/if}
 
-	<section id="map" class="col-span-12 h-screen md:col-span-9" bind:this={mapContainer}></section>
+	<Drawer.Root bind:open={drawerOpen}>
+	<Drawer.Content class="max-h-[80svh] overflow-hidden bg-white">
+		<Drawer.Title class="sr-only">Feature details</Drawer.Title>
+		<div class="min-h-0 flex-1 overflow-y-auto">
+			{#if selectedFeature}<FeaturePopup feature={selectedFeature} />{/if}
+		</div>
+	</Drawer.Content>
+</Drawer.Root>
+
+<section id="map" class="col-span-12 h-screen md:col-span-9" bind:this={mapContainer}></section>
 </div>
 
 <style lang="postcss">
 	@reference "tailwindcss";
 	li {
 		@apply list-none pt-2;
-	}
-
-	:global {
-		/* Bottom Sheet Styles */
-		.bottom-sheet {
-			position: fixed;
-			bottom: 0;
-			left: 0;
-			right: 0;
-			background: white;
-			border-radius: 20px 20px 0 0;
-			box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
-			transform: translateY(100%);
-			transition: transform 0.3s ease-out;
-			z-index: 1000;
-			max-height: 80vh;
-			display: none;
-		}
-
-		/* Show bottom sheet on mobile */
-		@media (max-width: 768px) {
-			.bottom-sheet {
-				display: block;
-			}
-
-			/* Hide default maplibre popup on mobile */
-			.maplibregl-popup {
-				display: none;
-			}
-		}
-
-		/* Open state */
-		.bottom-sheet.open {
-			transform: translateY(0);
-		}
-
-		/* Drag handle */
-		.bottom-sheet-handle {
-			width: 40px;
-			height: 4px;
-			background: #ccc;
-			border-radius: 2px;
-			margin: 12px auto;
-			cursor: grab;
-			touch-action: none;
-		}
-
-		.bottom-sheet-handle:active {
-			cursor: grabbing;
-		}
-
-		/* Content area */
-		.bottom-sheet-content {
-			padding: 0 20px 20px;
-			overflow-y: auto;
-			max-height: calc(80vh - 40px);
-		}
-
-		/* Close button */
-		.bottom-sheet-close {
-			position: absolute;
-			top: 16px;
-			right: 16px;
-			background: transparent;
-			border: none;
-			font-size: 28px;
-			color: #666;
-			cursor: pointer;
-			width: 32px;
-			height: 32px;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			line-height: 1;
-			padding: 0;
-		}
-
-		.bottom-sheet-close:hover {
-			color: #333;
-		}
-
-		/* Backdrop/overlay (optional) */
-		.bottom-sheet-backdrop {
-			position: fixed;
-			top: 0;
-			left: 0;
-			right: 0;
-			bottom: 0;
-			background: rgba(0, 0, 0, 0.5);
-			opacity: 0;
-			transition: opacity 0.3s ease-out;
-			z-index: 999;
-			pointer-events: none;
-			display: none;
-		}
-
-		@media (max-width: 768px) {
-			.bottom-sheet-backdrop {
-				display: block;
-			}
-
-			.bottom-sheet-backdrop.open {
-				opacity: 1;
-				pointer-events: auto;
-			}
-		}
-
-		/* Desktop popup styling */
-		@media (min-width: 769px) {
-			.maplibregl-popup.popup {
-				/* Your existing popup styles */
-			}
-		}
-
-		/* Smooth scrolling for content */
-		.bottom-sheet-content {
-			-webkit-overflow-scrolling: touch;
-		}
-
-		/* Alternative: Full height draggable bottom sheet */
-		.bottom-sheet.expanded {
-			max-height: 70vh;
-		}
-
-		/* Collapsed state (peek view) */
-		.bottom-sheet.peek {
-			transform: translateY(calc(100% - 120px));
-		}
-
-		.bottom-sheet.peek .bottom-sheet-content {
-			overflow: hidden;
-		}
 	}
 </style>

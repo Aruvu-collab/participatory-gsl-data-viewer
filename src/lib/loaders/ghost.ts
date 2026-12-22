@@ -197,7 +197,7 @@ export function enableStoryCards(
 			if (open.has(k)) continue;
 			const el = document.createElement('div');
 			mount(StoryCard, { target: el, props: { properties: f.properties } });
-			const popup = new Popup({ closeButton: true, closeOnClick: false, className: 'story-card-popup', offset: 30, maxWidth: '200px' })
+			const popup = new Popup({ closeButton: true, closeOnClick: false, className: 'map-popup story-card-popup', offset: 30, maxWidth: 'none' })
 				.setLngLat(f.geometry.coordinates)
 				.setDOMContent(el);
 			// 'close' also fires on programmatic remove(); only count it as user dismissal

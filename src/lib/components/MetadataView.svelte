@@ -138,11 +138,11 @@
 								<div
 									class="h-48 w-48 cursor-pointer overflow-hidden rounded-md border border-gray-200"
 									on:click={() => {
-										lightboxSrc = `https://minio.livinglabs.network/pgsl-site/${filename.replace('DCIM/', '')}`;
+										lightboxSrc = `https://minio.livinglabs.network/pgsl-site/DCIM/${filename.replace('DCIM/', '')}`;
 									}}
 								>
 									<img
-										src="https://minio.livinglabs.network/pgsl-site/{filename.replace('DCIM/', '')}"
+										src="https://minio.livinglabs.network/pgsl-site/DCIM/{filename.replace('DCIM/', '')}"
 										alt={key}
 										class="h-full w-full object-cover"
 										on:error={(e) => {
